@@ -5,4 +5,9 @@ class ResumeAnalysis(BaseModel):
     strengths:list[str]
     weaknesses:list[str]
     technical_skills:list[str]
+
+class ResumeJDAnalysis(BaseModel):
     ats_score:int
+    missing_skills:list[str]
+    strenghts:list[str]
+    suggestions:list[str]

@@ -18,3 +18,27 @@ Instrucions:
 -keep the response professional and consise.
 """
 )
+
+#we required prompt for finding ats score 
+
+resume_jd_prompt = PromptTemplate(
+    input_variables=["resume_text", "job_description"],
+    template="""
+You are an ATS expert.
+
+Compare the following resume with the job description.
+
+Resume:
+{resume_text}
+
+Job Description:
+{job_description}
+
+Provide:
+
+1. ATS score (0-100)
+2. Missing skills
+3. Strengths
+4. Suggestions to improve the resume
+"""
+)

@@ -1,28 +1,26 @@
 import fitz
 
 
+def extract_text_from_pdf(uploaded_file):
 
-def extract_text_from_pdf(pdf_path):
-
-    pages=[]
+    text = ""
 
     try:
-        doc=fitz.open(pdf_path)
 
-        for page_num in range(len(doc)):
-            page=doc.load_page(page_num)
-            text=page.get_text()
+        pdf_bytes = uploaded_file.read()
 
-            pages.append(
-                {
-                    "page_number":page_num+1,
-                    "text":text,
-                }
-            )
-        doc.close()
-        return pages
+        doc = fitz.open(
+            stream=pdf_bytes,
+            filetype="pdf"
+        )
+
+        for page in doc:
+            text += page.get_text()
+
+        return text
+
     except Exception as e:
-        raise Exception(
-            "The selected file is invalid or corrupted please upload a valid pdf"
-        ) from e 
 
+        raise Exception(
+            "The selected file is invalid or corrupted. Please upload a valid PDF."
+        ) from e

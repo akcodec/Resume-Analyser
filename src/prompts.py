@@ -1,4 +1,5 @@
 from langchain_core.prompts import PromptTemplate
+from src.model import ResumeAnalysis
 
 resume_summary_prompt=PromptTemplate(
     input_variables=["resume_text"],

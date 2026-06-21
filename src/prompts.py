@@ -34,11 +34,13 @@ Resume:
 Job Description:
 {job_description}
 
-Provide:
+Instructions:
 
-1. ATS score (0-100)
-2. Missing skills
-3. Strengths
-4. Suggestions to improve the resume
+- Generate an ATS score between 0 and 100.
+- Identify missing skills.
+- Identify strengths.
+- Give suggestions for improving the resume.
+
+Return concise responses.
 """
 )

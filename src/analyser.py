@@ -1,24 +1,56 @@
-# this will provide the summary
 from src.llm import get_llm
-from src.prompts import resume_summary_prompt, resume_jd_prompt
-from src.model import ResumeAnalysis ,ResumeJDAnalysis
+from src.prompts import (
+    resume_summary_prompt,
+    resume_jd_prompt
+)
+from src.model import (
+    ResumeAnalysis,
+    ResumeJDAnalysis
+)
 
-from src.llm import get_llm
+from src.logger import logger
+from src.exceptions import LLMResponseError
 
 
-def invoke_chain( prompt,output_model,input_data):
+llm = get_llm()
 
-    llm = get_llm()
 
-    structured_llm = llm.with_structured_output(
-        output_model
-    )
+def invoke_chain(prompt,output_model,input_data):
 
-    chain = prompt | structured_llm
+    try:
 
-    response = chain.invoke(input_data)
+        logger.info(
+            "LLM analysis started"
+        )
 
-    return response
+        structured_llm = (
+            llm.with_structured_output(
+                output_model
+            )
+        )
+
+        chain = prompt | structured_llm
+
+        response = chain.invoke(
+            input_data
+        )
+
+        logger.info(
+            "LLM analysis completed"
+        )
+
+        return response
+
+    except Exception as e:
+
+        logger.error(
+            f"LLM Error: {e}"
+        )
+        raise e
+        # raise LLMResponseError(
+        #     "Unable to generate response."
+        # ) from e
+
 
 def analyse_resume(resume_text):
 
@@ -29,6 +61,7 @@ def analyse_resume(resume_text):
             "resume_text": resume_text
         }
     )
+
 
 def analyse_resume_against_jd(resume_text,job_description):
 

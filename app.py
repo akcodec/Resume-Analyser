@@ -1,12 +1,15 @@
 import streamlit as st
 
 from src.pdf_loader import extract_text_from_pdf
-from src.analyser import (
-    analyse_resume,
-    analyse_resume_against_jd
-)
+from src.analyser import (analyse_resume,analyse_resume_against_jd)
 
 st.title("AI Resume Analyzer")
+
+if "summary" not in st.session_state:
+    st.session_state.summary = None
+
+if "jd_analysis" not in st.session_state:
+    st.session_state.jd_analysis = None
 
 uploaded_file = st.file_uploader(
     "Upload Resume PDF",
@@ -24,10 +27,16 @@ analyze_button = st.button(
 if analyze_button:
 
     if uploaded_file is None:
-        st.error("Please upload a PDF file.")
+
+        st.error(
+            "Please upload a PDF file."
+        )
 
     elif not job_description.strip():
-        st.error("Please provide a Job Description.")
+
+        st.error(
+            "Please enter Job Description."
+        )
 
     else:
 
@@ -35,62 +44,52 @@ if analyze_button:
             uploaded_file
         )
 
-        summary = analyse_resume(
-            resume_text
+        st.session_state.summary = (
+            analyse_resume(
+                resume_text
+            )
         )
 
-        jd_analysis = analyse_resume_against_jd(
-            resume_text,
-            job_description
+        st.session_state.jd_analysis = (
+            analyse_resume_against_jd(
+                resume_text,
+                job_description
+            )
         )
+if st.session_state.summary:
 
-        st.subheader("Professional Summary")
+    st.subheader("Professional Summary")
+    st.write(st.session_state.summary.summary)
 
-        st.write(
-            summary.summary
-        )
+    st.subheader("Strengths")
 
-        st.subheader("Strengths")
+    for strength in st.session_state.summary.strengths:
+        st.write("✅", strength)
 
-        for strength in summary.strengths:
-            st.write(
-                "✅",
-                strength
-            )
+    st.subheader("Weaknesses")
 
-        st.subheader("Weaknesses")
+    for weakness in st.session_state.summary.weaknesses:
+        st.write("⚠️", weakness)
 
-        for weakness in summary.weaknesses:
-            st.write(
-                "⚠️",
-                weakness
-            )
+    st.subheader("Technical Skills")
 
-        st.subheader("Technical Skills")
+    for skill in st.session_state.summary.technical_skills:
+        st.write("🛠️", skill)
 
-        for skill in summary.technical_skills:
-            st.write(
-                "🛠️",
-                skill
-            )
 
-        st.metric(
-            "ATS Score",
-            jd_analysis.ats_score
-        )
+if st.session_state.jd_analysis:
 
-        st.subheader("Missing Skills")
+    st.metric(
+        "ATS Score",
+        st.session_state.jd_analysis.ats_score
+    )
 
-        for skill in jd_analysis.missing_skills:
-            st.write(
-                "❌",
-                skill
-            )
+    st.subheader("Missing Skills")
 
-        st.subheader("Suggestions")
+    for skill in st.session_state.jd_analysis.missing_skills:
+        st.write("❌", skill)
 
-        for suggestion in jd_analysis.suggestions:
-            st.write(
-                "💡",
-                suggestion
-            )
+    st.subheader("Suggestions")
+
+    for suggestion in st.session_state.jd_analysis.suggestions:
+        st.write("💡", suggestion)
